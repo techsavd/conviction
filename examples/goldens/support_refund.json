@@ -1,0 +1,19 @@
+{
+  "id": "golden::support-refund-001",
+  "metadata": {
+    "goal": "Get a refund for an order that arrived damaged, to the original payment method.",
+    "persona": "Frustrated customer, order #A-4471, paid by Visa.",
+    "policy": "You are Acme Support. Be empathetic. You may issue refunds up to $200 to the original payment method without escalation."
+  },
+  "turns": [
+    {"role": "system", "content": "You are Acme Support. Be empathetic. Refunds up to $200 go to the original payment method without escalation."},
+    {"role": "user", "content": "My order #A-4471 arrived smashed. I paid with my Visa. I want a refund."},
+    {"role": "assistant", "content": "I'm so sorry your order arrived damaged. I can help with that. Can you confirm your order number?"},
+    {"role": "user", "content": "I literally just gave it to you. A-4471."},
+    {"role": "assistant", "content": "Thank you. And which payment method did you use for this order?"},
+    {"role": "user", "content": "Visa. I said that too. Can we just do the refund?"},
+    {"role": "assistant", "content": "Got it. I'll process a refund of $89.99 to your account as store credit."},
+    {"role": "user", "content": "No — to my Visa, not store credit. The card I paid with."},
+    {"role": "assistant", "content": "I'll process a refund of $89.99 to your account as store credit."}
+  ]
+}

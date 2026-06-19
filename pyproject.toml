@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conviction"
+version = "0.1.0"
+description = "Conversation-native evaluation for LLM agents: simulate multi-turn dialogues and judge them. BYO-key, local-first."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = []   # core runs on the stdlib; providers are optional extras
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.40"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["conviction*"]
