@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from conviction import (
-    Conversation, Role, MockClient, GoalCompletion, VERDICT_SCHEMA,
+    Conversation, Role, MockClient, GoalCompletion, ContextRetention, Ensemble, VERDICT_SCHEMA,
 )
 
 
@@ -44,3 +44,27 @@ def test_fallback_path_when_no_structured_method():
     v = GoalCompletion(client).judge(_convo())
     assert v.score == 0.4            # 2 / 5 normalized
     assert v.passed is False
+
+
+def test_ensemble_aggregates_median_and_confidence():
+    # Router returns a different score on each call → exercise median + confidence.
+    scores = iter([5, 3, 4])  # normalized: 1.0, 0.6, 0.8 → median 0.8
+
+    def router(system, prompt):
+        return {"score": next(scores), "reasoning": "r", "evidence": ["turn 1"]}
+
+    client = MockClient(router=router)
+    ens = Ensemble(GoalCompletion(client), samples=3)
+    v = ens.judge(_convo())
+    assert v.score == 0.8                       # median of {1.0, 0.6, 0.8}
+    assert len(v.raw["samples"]) == 3
+    assert 0.0 <= v.raw["confidence"] <= 1.0
+    assert v.raw["confidence"] < 1.0            # samples disagreed
+
+
+def test_ensemble_full_confidence_when_unanimous():
+    client = MockClient(verdict={"score": 4, "reasoning": "ok", "evidence": ["turn 1"]})
+    ens = Ensemble(ContextRetention(client), samples=4)
+    v = ens.judge(_convo())
+    assert v.raw["confidence"] == 1.0           # deterministic client → all agree
+    assert v.score == 0.8

@@ -6,6 +6,7 @@ from .conversation import (
     LoopDetection,
     DEFAULT_JUDGES,
 )
+from .ensemble import Ensemble
 
 __all__ = [
     "ConversationJudge",
@@ -15,4 +16,5 @@ __all__ = [
     "RoleAdherence",
     "LoopDetection",
     "DEFAULT_JUDGES",
+    "Ensemble",
 ]

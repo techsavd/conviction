@@ -23,30 +23,39 @@ class AnthropicClient:
     """Real client. Bring your own key via arg or ANTHROPIC_API_KEY."""
 
     def __init__(self, model: str = "claude-sonnet-4-6", api_key: Optional[str] = None,
-                 max_tokens: int = 1024):
+                 max_tokens: int = 1024, temperature: Optional[float] = None):
         # Imported lazily so the package installs/imports without the SDK present.
         import os
         from anthropic import Anthropic
         self._client = Anthropic(api_key=api_key or os.environ.get("ANTHROPIC_API_KEY"))
         self.model = model
         self.max_tokens = max_tokens
+        self.temperature = temperature
 
     def complete(self, system: str, prompt: str) -> str:
+        kwargs = {}
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
         resp = self._client.messages.create(
             model=self.model,
             max_tokens=self.max_tokens,
             system=system,
             messages=[{"role": "user", "content": prompt}],
+            **kwargs,
         )
         return "".join(block.text for block in resp.content if block.type == "text")
 
     def complete_structured(self, system: str, prompt: str, schema: dict) -> dict:
+        kwargs = {}
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
         resp = self._client.messages.create(
             model=self.model,
             max_tokens=self.max_tokens,
             system=system,
             messages=[{"role": "user", "content": prompt}],
             output_config={"format": {"type": "json_schema", "schema": schema}},
+            **kwargs,
         )
         text = "".join(block.text for block in resp.content if block.type == "text")
         return json.loads(text)
