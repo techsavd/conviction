@@ -57,17 +57,44 @@ class PairwiseJudge:
             return self.client.complete_structured(_PAIRWISE_SYSTEM, self._prompt(a, b), PAIRWISE_SCHEMA)
         return _safe_json(self.client.complete(_PAIRWISE_SYSTEM, self._prompt(a, b)))
 
-    def compare(self, a: Conversation, b: Conversation) -> PairwiseVerdict:
-        data = self._raw(a, b)
-        winner = data.get("winner", "tie")
-        if winner not in ("A", "B", "tie"):
-            winner = "tie"
-        evidence = data.get("evidence", [])
+    def _compare_once(self, first: Conversation, second: Conversation,
+                      first_label: str, second_label: str) -> tuple[str, dict]:
+        # `first` is shown as "A", `second` as "B"; map the model's pick back to
+        # the caller's original labels.
+        data = self._raw(first, second)
+        pick = data.get("winner", "tie")
+        if pick == "A":
+            return first_label, data
+        if pick == "B":
+            return second_label, data
+        return "tie", data
+
+    def compare(self, a: Conversation, b: Conversation, swap: bool = True) -> PairwiseVerdict:
+        # Original labels: a -> "A", b -> "B".
+        w1, d1 = self._compare_once(a, b, "A", "B")
+        if not swap:
+            winner = w1 if w1 in ("A", "B") else "tie"
+            evidence = d1.get("evidence", []) if isinstance(d1.get("evidence"), list) else []
+            return PairwiseVerdict(metric=self.metric, winner=winner,
+                                   reasoning=d1.get("reasoning", str(d1)[:500]),
+                                   evidence=evidence, confidence=1.0, raw=d1)
+        # Swapped order: b shown as "A", a shown as "B".
+        w2, d2 = self._compare_once(b, a, "B", "A")
+        consistent = w1 == w2 and w1 in ("A", "B")
+        winner = w1 if consistent else "tie"
+        confidence = 1.0 if consistent else 0.5
+        evidence: list[str] = []
+        for d in (d1, d2):
+            ev = d.get("evidence", [])
+            if isinstance(ev, list):
+                for e in ev:
+                    if e not in evidence:
+                        evidence.append(e)
         return PairwiseVerdict(
             metric=self.metric,
             winner=winner,
-            reasoning=data.get("reasoning", str(data)[:500]),
-            evidence=evidence if isinstance(evidence, list) else [str(evidence)],
-            confidence=1.0,
-            raw=data,
+            reasoning=d1.get("reasoning", str(d1)[:500]),
+            evidence=evidence,
+            confidence=confidence,
+            raw={"order_ab": d1, "order_ba": d2, "position_bias": not consistent},
         )

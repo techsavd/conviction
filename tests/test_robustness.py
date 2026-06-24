@@ -93,3 +93,45 @@ def test_pairwise_returns_winner_from_structured_output():
     assert isinstance(v, PairwiseVerdict)
     assert v.winner == "A"
     assert v.evidence == ["turn 1"]
+
+
+from conviction.judges.base import _SYSTEM
+from conviction.judges.pairwise import _PAIRWISE_SYSTEM
+
+
+def test_position_swap_flags_bias_as_tie():
+    # A position-biased model that always picks whatever is shown first ("A").
+    # Order 1 (a,b) -> picks a; order 2 (b,a) -> picks b. Inconsistent -> tie.
+    def router(system, prompt):
+        return {"winner": "A", "reasoning": "first looks better", "evidence": ["turn 1"]}
+
+    client = MockClient(router=router)
+    judge = PairwiseJudge(client, metric="goal_completion", criteria="Who resolved the goal?")
+    a, b = _pair()
+    v = judge.compare(a, b)            # swap defaults to True
+    assert v.winner == "tie"
+    assert v.confidence == 0.5
+    assert v.raw.get("position_bias") is True
+
+
+def test_position_swap_consistent_winner_is_confident():
+    # A genuine winner: the model picks the SAME conversation regardless of position.
+    # Shown order (a,b) -> "A" (=a); shown order (b,a) -> "B" (=a). Consistent -> a wins.
+    def router(system, prompt):
+        first_is_a = prompt.index("Conversation A") < prompt.index("Conversation B")
+        # 'a' content contains "link sent"; pick whichever label carries it.
+        a_is_first = prompt.index("link sent") < prompt.index("I cannot help")
+        winner = "A" if a_is_first else "B"
+        return {"winner": winner, "reasoning": "a resolved it", "evidence": ["turn 1"]}
+
+    client = MockClient(router=router)
+    judge = PairwiseJudge(client, metric="goal_completion", criteria="Who resolved the goal?")
+    a, b = _pair()
+    v = judge.compare(a, b)
+    assert v.winner == "A"            # original conversation a
+    assert v.confidence == 1.0
+
+
+def test_anti_verbosity_instruction_present():
+    assert "length" in _SYSTEM.lower()
+    assert "length" in _PAIRWISE_SYSTEM.lower()

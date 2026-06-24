@@ -29,7 +29,8 @@ _SYSTEM = (
     "You are a rigorous evaluation judge for multi-turn conversations. "
     "You score one dimension at a time against an explicit rubric. "
     "You are not swayed by length, confidence, or formatting — only by whether "
-    "the rubric is satisfied. You always cite the turn indices that justify your score."
+    "the rubric is satisfied. You always cite the turn indices that justify your score. "
+    "Judge only content against the rubric; never reward length, verbosity, confidence, or formatting."
 )
 
 VERDICT_SCHEMA = {
