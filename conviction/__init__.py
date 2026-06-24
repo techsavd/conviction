@@ -11,7 +11,7 @@ from .client import LLMClient, AnthropicClient, OllamaClient, MockClient
 from .simulator import UserSimulator, Persona, llm_target
 from .runner import EvalRunner, Report, ConversationResult
 from .judges import (
-    GoalCompletion, ContextRetention, RoleAdherence, LoopDetection, DEFAULT_JUDGES,
+    GoalCompletion, ContextRetention, RoleAdherence, LoopDetection, DEFAULT_JUDGES, VERDICT_SCHEMA,
 )
 
 __version__ = "0.1.0"
@@ -21,5 +21,5 @@ __all__ = [
     "LLMClient", "AnthropicClient", "OllamaClient", "MockClient",
     "UserSimulator", "Persona", "llm_target",
     "EvalRunner", "Report", "ConversationResult",
-    "GoalCompletion", "ContextRetention", "RoleAdherence", "LoopDetection", "DEFAULT_JUDGES",
+    "GoalCompletion", "ContextRetention", "RoleAdherence", "LoopDetection", "DEFAULT_JUDGES", "VERDICT_SCHEMA",
 ]

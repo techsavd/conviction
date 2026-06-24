@@ -32,6 +32,18 @@ _SYSTEM = (
     "the rubric is satisfied. You always cite the turn indices that justify your score."
 )
 
+VERDICT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reasoning": {"type": "string"},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        # No numeric min/max: JSON-schema structured outputs reject them. Clamp in Python.
+        "score": {"type": "integer"},
+    },
+    "required": ["reasoning", "evidence", "score"],
+    "additionalProperties": False,
+}
+
 
 class ConversationJudge:
     metric: str = "base"
@@ -63,21 +75,25 @@ class ConversationJudge:
             f'"score": <int 0-{self.max_score}>}}'
         )
 
+    def _raw_verdict(self, convo: Conversation) -> dict:
+        # Capability detection: prefer provider-guaranteed structured output,
+        # fall back to today's text + tolerant-parse path for clients without it.
+        if hasattr(self.client, "complete_structured"):
+            return self.client.complete_structured(_SYSTEM, self._prompt(convo), VERDICT_SCHEMA)
+        return _safe_json(self.client.complete(_SYSTEM, self._prompt(convo)))
+
     def judge(self, convo: Conversation) -> JudgeVerdict:
-        raw_text = self.client.complete(_SYSTEM, self._prompt(convo))
-        data = _safe_json(raw_text)
+        data = self._raw_verdict(convo)
         score_raw = float(data.get("score", 0))
         norm = max(0.0, min(1.0, score_raw / self.max_score))
         evidence = data.get("evidence", [])
-        # A confident verdict with no grounding is downgraded, per research that
-        # ungrounded judge scores are the least reliable.
         if not evidence and norm >= self.pass_threshold:
             norm = min(norm, self.pass_threshold - 0.01)
         return JudgeVerdict(
             metric=self.metric,
             score=norm,
             passed=norm >= self.pass_threshold,
-            reasoning=data.get("reasoning", raw_text[:500]),
+            reasoning=data.get("reasoning", str(data)[:500]),
             evidence=evidence if isinstance(evidence, list) else [str(evidence)],
             raw=data,
         )

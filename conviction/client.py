@@ -40,6 +40,17 @@ class AnthropicClient:
         )
         return "".join(block.text for block in resp.content if block.type == "text")
 
+    def complete_structured(self, system: str, prompt: str, schema: dict) -> dict:
+        resp = self._client.messages.create(
+            model=self.model,
+            max_tokens=self.max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+            output_config={"format": {"type": "json_schema", "schema": schema}},
+        )
+        text = "".join(block.text for block in resp.content if block.type == "text")
+        return json.loads(text)
+
 
 class OllamaClient:
     """Local model client. Same protocol — keeps everything on your infra."""
@@ -88,3 +99,9 @@ class MockClient:
         if self._user_lines:
             return self._user_lines.pop(0)
         return "[mock] (no scripted line remaining)"
+
+    def complete_structured(self, system: str, prompt: str, schema: dict) -> dict:
+        if self._router:
+            out = self._router(system, prompt)
+            return json.loads(out) if isinstance(out, str) else out
+        return dict(self._verdict)
