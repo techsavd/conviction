@@ -87,6 +87,8 @@ class ConversationJudge:
         score_raw = float(data.get("score", 0))
         norm = max(0.0, min(1.0, score_raw / self.max_score))
         evidence = data.get("evidence", [])
+        # A confident verdict with no grounding is downgraded, per research that
+        # ungrounded judge scores are the least reliable.
         if not evidence and norm >= self.pass_threshold:
             norm = min(norm, self.pass_threshold - 0.01)
         return JudgeVerdict(

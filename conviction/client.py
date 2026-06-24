@@ -104,4 +104,5 @@ class MockClient:
         if self._router:
             out = self._router(system, prompt)
             return json.loads(out) if isinstance(out, str) else out
+        # _user_lines is a text-completion concept; the structured path always returns _verdict.
         return dict(self._verdict)
