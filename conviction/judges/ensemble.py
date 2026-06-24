@@ -22,7 +22,8 @@ class Ensemble:
         verdicts = [self.judge_impl.judge(convo) for _ in range(self.samples)]
         scores = [v.score for v in verdicts]
         score = statistics.median(scores)
-        passed = sum(v.passed for v in verdicts) * 2 > len(verdicts)  # majority vote
+        # strict majority; an even split (tie) resolves to False
+        passed = sum(v.passed for v in verdicts) * 2 > len(verdicts)
         # Spread → confidence. pstdev of values in [0,1] is at most 0.5, so this
         # lands in [0.5, 1.0]; 1.0 means every sample agreed.
         confidence = 1.0 if len(scores) < 2 else max(0.0, min(1.0, 1.0 - statistics.pstdev(scores)))

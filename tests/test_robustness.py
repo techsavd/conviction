@@ -6,7 +6,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from conviction import (
     Conversation, Role, MockClient, GoalCompletion, ContextRetention, Ensemble, VERDICT_SCHEMA,
+    PairwiseJudge, PairwiseVerdict,
 )
+from conviction.judges.base import _SYSTEM
+from conviction.judges.pairwise import _PAIRWISE_SYSTEM
 
 
 def _convo():
@@ -46,6 +49,16 @@ def test_fallback_path_when_no_structured_method():
     assert v.passed is False
 
 
+def test_structured_branch_is_actually_taken():
+    class StructuredOnly:
+        def complete(self, system, prompt):
+            raise AssertionError("text path must not be used when complete_structured exists")
+        def complete_structured(self, system, prompt, schema):
+            return {"score": 5, "reasoning": "ok", "evidence": ["turn 1"]}
+    v = GoalCompletion(StructuredOnly()).judge(_convo())
+    assert v.score == 1.0
+
+
 def test_ensemble_aggregates_median_and_confidence():
     # Router returns a different score on each call → exercise median + confidence.
     scores = iter([5, 3, 4])  # normalized: 1.0, 0.6, 0.8 → median 0.8
@@ -70,9 +83,6 @@ def test_ensemble_full_confidence_when_unanimous():
     assert v.score == 0.8
 
 
-from conviction import PairwiseJudge, PairwiseVerdict
-
-
 def _pair():
     a = (Conversation(id="a").add(Role.USER, "help").add(Role.ASSISTANT, "Done — link sent."))
     b = (Conversation(id="b").add(Role.USER, "help").add(Role.ASSISTANT, "I cannot help."))
@@ -95,8 +105,21 @@ def test_pairwise_returns_winner_from_structured_output():
     assert v.evidence == ["turn 1"]
 
 
-from conviction.judges.base import _SYSTEM
-from conviction.judges.pairwise import _PAIRWISE_SYSTEM
+def test_pairwise_fallback_path_when_no_structured_method():
+    import json as _json
+    class TextOnly:
+        def __init__(self, payload):
+            self._payload = payload
+        def complete(self, system, prompt):
+            return _json.dumps(self._payload)
+    client = TextOnly({"winner": "A", "reasoning": "A resolved it", "evidence": ["turn 1"]})
+    assert not hasattr(client, "complete_structured")
+    judge = PairwiseJudge(client, metric="goal_completion", criteria="Who resolved the goal?")
+    a, b = _pair()
+    v = judge.compare(a, b, swap=False)
+    assert isinstance(v, PairwiseVerdict)
+    assert v.winner == "A"
+    assert v.evidence == ["turn 1"]
 
 
 def test_position_swap_flags_bias_as_tie():
@@ -118,7 +141,6 @@ def test_position_swap_consistent_winner_is_confident():
     # A genuine winner: the model picks the SAME conversation regardless of position.
     # Shown order (a,b) -> "A" (=a); shown order (b,a) -> "B" (=a). Consistent -> a wins.
     def router(system, prompt):
-        first_is_a = prompt.index("Conversation A") < prompt.index("Conversation B")
         # 'a' content contains "link sent"; pick whichever label carries it.
         a_is_first = prompt.index("link sent") < prompt.index("I cannot help")
         winner = "A" if a_is_first else "B"

@@ -74,7 +74,8 @@ class PairwiseJudge:
         w1, d1 = self._compare_once(a, b, "A", "B")
         if not swap:
             winner = w1 if w1 in ("A", "B") else "tie"
-            evidence = d1.get("evidence", []) if isinstance(d1.get("evidence"), list) else []
+            ev = d1.get("evidence", [])
+            evidence = ev if isinstance(ev, list) else []
             return PairwiseVerdict(metric=self.metric, winner=winner,
                                    reasoning=d1.get("reasoning", str(d1)[:500]),
                                    evidence=evidence, confidence=1.0, raw=d1)
