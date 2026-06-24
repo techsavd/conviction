@@ -68,3 +68,28 @@ def test_ensemble_full_confidence_when_unanimous():
     v = ens.judge(_convo())
     assert v.raw["confidence"] == 1.0           # deterministic client → all agree
     assert v.score == 0.8
+
+
+from conviction import PairwiseJudge, PairwiseVerdict
+
+
+def _pair():
+    a = (Conversation(id="a").add(Role.USER, "help").add(Role.ASSISTANT, "Done — link sent."))
+    b = (Conversation(id="b").add(Role.USER, "help").add(Role.ASSISTANT, "I cannot help."))
+    return a, b
+
+
+def test_pairwise_returns_winner_from_structured_output():
+    # Pick whichever conversation (shown as A or B) actually resolved the goal.
+    def router(system, prompt):
+        a_resolved_first = prompt.index("link sent") < prompt.index("I cannot help")
+        return {"winner": "A" if a_resolved_first else "B",
+                "reasoning": "resolved it", "evidence": ["turn 1"]}
+
+    client = MockClient(router=router)
+    judge = PairwiseJudge(client, metric="goal_completion", criteria="Who resolved the goal?")
+    a, b = _pair()
+    v = judge.compare(a, b)
+    assert isinstance(v, PairwiseVerdict)
+    assert v.winner == "A"
+    assert v.evidence == ["turn 1"]

@@ -6,20 +6,22 @@ a user simulator, then score them with conversation-level judges (goal completio
 context retention, role adherence, loop detection). BYO-key, local-first.
 """
 
-from .models import Conversation, Turn, Role, JudgeVerdict
+from .models import Conversation, Turn, Role, JudgeVerdict, PairwiseVerdict
 from .client import LLMClient, AnthropicClient, OllamaClient, MockClient
 from .simulator import UserSimulator, Persona, llm_target
 from .runner import EvalRunner, Report, ConversationResult
 from .judges import (
     GoalCompletion, ContextRetention, RoleAdherence, LoopDetection, DEFAULT_JUDGES, VERDICT_SCHEMA, Ensemble,
+    PairwiseJudge, PAIRWISE_SCHEMA,
 )
 
 __version__ = "0.1.0"
 
 __all__ = [
-    "Conversation", "Turn", "Role", "JudgeVerdict",
+    "Conversation", "Turn", "Role", "JudgeVerdict", "PairwiseVerdict",
     "LLMClient", "AnthropicClient", "OllamaClient", "MockClient",
     "UserSimulator", "Persona", "llm_target",
     "EvalRunner", "Report", "ConversationResult",
     "GoalCompletion", "ContextRetention", "RoleAdherence", "LoopDetection", "DEFAULT_JUDGES", "VERDICT_SCHEMA", "Ensemble",
+    "PairwiseJudge", "PAIRWISE_SCHEMA",
 ]

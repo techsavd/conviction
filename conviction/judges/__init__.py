@@ -7,6 +7,7 @@ from .conversation import (
     DEFAULT_JUDGES,
 )
 from .ensemble import Ensemble
+from .pairwise import PairwiseJudge, PAIRWISE_SCHEMA
 
 __all__ = [
     "ConversationJudge",
@@ -17,4 +18,6 @@ __all__ = [
     "LoopDetection",
     "DEFAULT_JUDGES",
     "Ensemble",
+    "PairwiseJudge",
+    "PAIRWISE_SCHEMA",
 ]

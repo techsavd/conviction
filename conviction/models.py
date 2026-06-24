@@ -101,3 +101,16 @@ class JudgeVerdict:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+@dataclass
+class PairwiseVerdict:
+    metric: str
+    winner: str            # "A" | "B" | "tie"
+    reasoning: str
+    evidence: list[str] = field(default_factory=list)
+    confidence: float = 1.0
+    raw: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
