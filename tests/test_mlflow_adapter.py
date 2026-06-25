@@ -74,3 +74,41 @@ def test_trace_to_conversation_extracts_chat_messages(tmp_path):
         {"role": "user", "content": "hi"},
         {"role": "assistant", "content": "hello there"},
     ]
+
+
+from conviction.models import JudgeVerdict
+from conviction.integrations.mlflow import verdict_to_feedback_fields
+
+
+def test_verdict_to_feedback_fields_maps_score_reasoning_evidence():
+    v = JudgeVerdict(metric="goal_completion", score=0.8, passed=True,
+                     reasoning="Resolved the goal.", evidence=["turn 3: link sent"])
+    f = verdict_to_feedback_fields(v, name="goal_completion", source_type="LLM_JUDGE")
+    assert f["name"] == "goal_completion"
+    assert f["value"] == 0.8
+    assert f["source_type"] == "LLM_JUDGE"
+    assert "Resolved the goal." in f["rationale"]
+    assert "turn 3: link sent" in f["rationale"]
+
+
+def test_verdict_to_feedback_fields_without_evidence():
+    v = JudgeVerdict(metric="m", score=0.4, passed=False, reasoning="weak", evidence=[])
+    f = verdict_to_feedback_fields(v, name="m", source_type="CODE")
+    assert f["rationale"] == "weak"
+    assert f["source_type"] == "CODE"
+
+
+def test_as_scorer_produces_feedback_from_a_row():
+    pytest.importorskip("mlflow")
+    from mlflow.entities import Feedback
+    from conviction import GoalCompletion, MockClient
+    from conviction.integrations.mlflow import as_scorer
+
+    client = MockClient(verdict={"score": 5, "reasoning": "done", "evidence": ["turn 1"]})
+    scorer_fn = as_scorer(GoalCompletion(client), name="goal_completion")
+    # Call the underlying scorer function directly with an evaluate-style row.
+    row_inputs = {"messages": [{"role": "user", "content": "help"}]}
+    fb = scorer_fn(inputs=row_inputs, outputs="I can help.", expectations=None, trace=None)
+    assert isinstance(fb, Feedback)
+    assert fb.value == 1.0          # 5 / 5 normalized
+    assert "done" in fb.rationale

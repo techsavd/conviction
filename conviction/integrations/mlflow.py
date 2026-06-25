@@ -72,3 +72,63 @@ def trace_to_conversation(trace, *, id: str | None = None,
     if text:
         convo.add(Role.ASSISTANT, text)
     return convo
+
+
+def verdict_to_feedback_fields(verdict, name: str, source_type: str) -> dict:
+    """Pure mapping from a JudgeVerdict to the fields an MLflow Feedback needs."""
+    rationale = verdict.reasoning
+    if verdict.evidence:
+        rationale = rationale + "\n\nEvidence:\n- " + "\n- ".join(verdict.evidence)
+    return {
+        "name": name,
+        "value": verdict.score,
+        "rationale": rationale,
+        "source_type": source_type,
+    }
+
+
+def _conversation_from_row(inputs, outputs, trace) -> Conversation:
+    """Rebuild the Conversation a judge should score from an MLflow evaluate row."""
+    if trace is not None:
+        return trace_to_conversation(trace)
+    messages = (inputs or {}).get("messages", []) if isinstance(inputs, dict) else []
+    convo = messages_to_conversation(messages)
+    text = _output_text(outputs)
+    if text:
+        convo.add(Role.ASSISTANT, text)
+    return convo
+
+
+def as_scorer(judge, name: str | None = None):
+    """Wrap a conviction judge as an MLflow @scorer-decorated callable.
+
+    The judge may be any object exposing `.judge(convo) -> JudgeVerdict` (the concrete
+    conversation judges or an Ensemble). Deterministic judges (no `client`) are tagged
+    source CODE; LLM-backed judges are tagged LLM_JUDGE.
+    """
+    from mlflow.genai.scorers import scorer
+    from mlflow.entities import Feedback, AssessmentSource
+
+    metric = name or getattr(judge, "metric", "conviction_judge")
+    source_type = "CODE" if getattr(judge, "client", None) is None else "LLM_JUDGE"
+    source_id = type(judge).__name__
+
+    @scorer(name=metric)
+    def _conviction_scorer(*, inputs=None, outputs=None, expectations=None, trace=None):
+        convo = _conversation_from_row(inputs, outputs, trace)
+        verdict = judge.judge(convo)
+        fields = verdict_to_feedback_fields(verdict, metric, source_type)
+        return Feedback(
+            name=fields["name"],
+            value=fields["value"],
+            rationale=fields["rationale"],
+            source=AssessmentSource(source_type=fields["source_type"], source_id=source_id),
+        )
+
+    return _conviction_scorer
+
+
+def as_scorers(judges: list, names: list[str] | None = None) -> list:
+    """Convenience: wrap a list of judges as MLflow scorers."""
+    names = names or [None] * len(judges)
+    return [as_scorer(j, n) for j, n in zip(judges, names)]
