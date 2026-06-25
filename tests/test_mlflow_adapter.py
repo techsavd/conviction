@@ -5,10 +5,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 
-from conviction.models import Conversation, Role
+from conviction.models import Conversation, Role, JudgeVerdict
 from conviction.integrations.mlflow import (
     conversation_to_messages,
     messages_to_conversation,
+    verdict_to_feedback_fields,
 )
 
 
@@ -76,10 +77,6 @@ def test_trace_to_conversation_extracts_chat_messages(tmp_path):
     ]
 
 
-from conviction.models import JudgeVerdict
-from conviction.integrations.mlflow import verdict_to_feedback_fields
-
-
 def test_verdict_to_feedback_fields_maps_score_reasoning_evidence():
     v = JudgeVerdict(metric="goal_completion", score=0.8, passed=True,
                      reasoning="Resolved the goal.", evidence=["turn 3: link sent"])
@@ -112,3 +109,4 @@ def test_as_scorer_produces_feedback_from_a_row():
     assert isinstance(fb, Feedback)
     assert fb.value == 1.0          # 5 / 5 normalized
     assert "done" in fb.rationale
+    assert "turn 1" in fb.rationale
