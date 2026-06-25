@@ -51,16 +51,23 @@ def test_importing_conviction_core_does_not_load_mlflow():
     assert "mlflow" not in sys.modules
 
 
-def test_trace_to_conversation_extracts_chat_messages():
+def test_trace_to_conversation_extracts_chat_messages(tmp_path):
     mlflow = pytest.importorskip("mlflow")
     from conviction.integrations.mlflow import trace_to_conversation
 
-    with mlflow.start_span(name="chat") as span:
-        span.set_inputs({"messages": [{"role": "user", "content": "hi"}]})
-        span.set_outputs("hello there")
-        trace_id = span.trace_id
+    # MLflow 3.x: the file store is in maintenance mode (raises) — use a sqlite backend.
+    mlflow.set_tracking_uri(f"sqlite:///{tmp_path}/mlflow.db")
 
-    trace = mlflow.get_trace(trace_id)
+    # Manual start_span traces don't round-trip reliably in 3.x; the @mlflow.trace
+    # decorator captures the function args as span.inputs and the return as outputs.
+    @mlflow.trace(name="chat", span_type="CHAT_MODEL")
+    def chat(messages):
+        return "hello there"
+
+    chat([{"role": "user", "content": "hi"}])
+    mlflow.flush_trace_async_logging()
+
+    trace = mlflow.search_traces(return_type="list")[0]
     convo = trace_to_conversation(trace)
     msgs = conversation_to_messages(convo)
     assert msgs == [
