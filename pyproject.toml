@@ -13,7 +13,8 @@ dependencies = []   # core runs on the stdlib; providers are optional extras
 
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40"]
-dev = ["pytest>=8"]
+mlflow = ["mlflow>=3.7"]
+dev = ["pytest>=8", "mlflow>=3.7"]
 
 [tool.setuptools.packages.find]
 include = ["conviction*"]
