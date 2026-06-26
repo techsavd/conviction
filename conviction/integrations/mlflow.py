@@ -132,3 +132,20 @@ def as_scorers(judges: list, names: list[str] | None = None) -> list:
     """Convenience: wrap a list of judges as MLflow scorers."""
     names = names or [None] * len(judges)
     return [as_scorer(j, n) for j, n in zip(judges, names)]
+
+
+def simulate_dataset(simulator, personas: list, target, opening: str | None = None) -> list[dict]:
+    """Run the UserSimulator per persona and return MLflow evaluate() `data` rows.
+
+    Each row carries the synthesized conversation as MLflow chat `inputs` and the
+    persona goal as `expectations`. Pure orchestration over the existing simulator —
+    no MLflow import required to build the rows.
+    """
+    rows = []
+    for persona in personas:
+        convo = simulator.run(persona, target=target, opening=opening)
+        rows.append({
+            "inputs": {"messages": conversation_to_messages(convo)},
+            "expectations": {"goal": persona.goal},
+        })
+    return rows

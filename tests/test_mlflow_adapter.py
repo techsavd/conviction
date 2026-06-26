@@ -11,6 +11,8 @@ from conviction.integrations.mlflow import (
     messages_to_conversation,
     verdict_to_feedback_fields,
 )
+from conviction import UserSimulator, Persona, MockClient
+from conviction.integrations.mlflow import simulate_dataset
 
 
 def _convo():
@@ -110,3 +112,36 @@ def test_as_scorer_produces_feedback_from_a_row():
     assert fb.value == 1.0          # 5 / 5 normalized
     assert "done" in fb.rationale
     assert "turn 1" in fb.rationale
+
+
+def test_simulate_dataset_one_row_per_persona():
+    sim = UserSimulator(MockClient(user_lines=["I need help. <DONE>", "Still here. <DONE>"]),
+                        max_turns=2)
+    personas = [Persona(name="A", goal="get help"), Persona(name="B", goal="get a refund")]
+    rows = simulate_dataset(sim, personas, target=lambda c: "Sure, happy to help.")
+    assert len(rows) == 2
+    for row, persona in zip(rows, personas):
+        assert isinstance(row["inputs"]["messages"], list)
+        assert row["inputs"]["messages"]                      # non-empty
+        assert all({"role", "content"} <= set(m) for m in row["inputs"]["messages"])
+        assert row["expectations"] == {"goal": persona.goal}
+
+
+def test_evaluate_end_to_end_with_simulated_dataset(tmp_path):
+    mlflow = pytest.importorskip("mlflow")
+    import mlflow.genai
+    from conviction import GoalCompletion, ContextRetention
+    from conviction.integrations.mlflow import simulate_dataset, as_scorers
+
+    # MLflow 3.x: file store is in maintenance mode — use a sqlite backend.
+    mlflow.set_tracking_uri(f"sqlite:///{tmp_path}/mlflow.db")
+
+    sim = UserSimulator(MockClient(user_lines=["help <DONE>"]), max_turns=2)
+    personas = [Persona(name="A", goal="get help")]
+    data = simulate_dataset(sim, personas, target=lambda c: "Sure.")
+
+    judge_client = MockClient(verdict={"score": 4, "reasoning": "ok", "evidence": ["turn 1"]})
+    scorers = as_scorers([GoalCompletion(judge_client), ContextRetention(judge_client)])
+
+    result = mlflow.genai.evaluate(data=data, scorers=scorers)
+    assert result is not None   # a successful run with two scorer metrics
