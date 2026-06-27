@@ -145,3 +145,30 @@ def test_evaluate_end_to_end_with_simulated_dataset(tmp_path):
 
     result = mlflow.genai.evaluate(data=data, scorers=scorers)
     assert result is not None   # a successful run with two scorer metrics
+
+
+def test_log_report_writes_metrics_and_artifact(tmp_path):
+    mlflow = pytest.importorskip("mlflow")
+    from mlflow.tracking import MlflowClient
+    from conviction.models import JudgeVerdict
+    from conviction.runner import Report, ConversationResult
+    from conviction.integrations.mlflow import log_report
+
+    # MLflow 3.x: file store is in maintenance mode — use a sqlite backend.
+    mlflow.set_tracking_uri(f"sqlite:///{tmp_path}/mlflow.db")
+
+    report = Report([
+        ConversationResult("c1", [
+            JudgeVerdict(metric="goal_completion", score=0.8, passed=True,
+                         reasoning="ok", evidence=["turn 1"]),
+        ]),
+    ])
+
+    with mlflow.start_run() as run:
+        log_report(report)
+        run_id = run.info.run_id
+
+    client = MlflowClient()
+    fetched = client.get_run(run_id)
+    assert fetched.data.metrics["pass_rate"] == report.pass_rate
+    assert fetched.data.metrics["goal_completion"] == 0.8

@@ -149,3 +149,22 @@ def simulate_dataset(simulator, personas: list, target, opening: str | None = No
             "expectations": {"goal": persona.goal},
         })
     return rows
+
+
+def log_report(report, run_id: str | None = None) -> None:
+    """Log a conviction Report to MLflow: pass_rate + per-metric means as metrics,
+    and the full report.to_dict() as a JSON artifact. Logs to the given run if
+    `run_id` is provided, else to the active run."""
+    import mlflow
+
+    def _emit() -> None:
+        mlflow.log_metric("pass_rate", report.pass_rate)
+        for metric, mean in report.metric_means().items():
+            mlflow.log_metric(metric, mean)
+        mlflow.log_dict(report.to_dict(), "conviction_report.json")
+
+    if run_id is not None:
+        with mlflow.start_run(run_id=run_id):
+            _emit()
+    else:
+        _emit()
