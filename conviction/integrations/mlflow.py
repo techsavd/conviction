@@ -110,7 +110,10 @@ def as_scorer(judge, name: str | None = None):
     from mlflow.entities import Feedback, AssessmentSource
 
     metric = name or getattr(judge, "metric", "conviction_judge")
-    source_type = "CODE" if getattr(judge, "client", None) is None else "LLM_JUDGE"
+    # Ensemble wraps its judge as .judge_impl; unwrap so an LLM-backed ensemble
+    # is tagged LLM_JUDGE rather than CODE.
+    inner = getattr(judge, "judge_impl", judge)
+    source_type = "CODE" if getattr(inner, "client", None) is None else "LLM_JUDGE"
     source_id = type(judge).__name__
 
     @scorer(name=metric)

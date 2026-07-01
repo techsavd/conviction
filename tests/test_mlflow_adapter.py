@@ -114,6 +114,25 @@ def test_as_scorer_produces_feedback_from_a_row():
     assert "turn 1" in fb.rationale
 
 
+def test_as_scorer_tags_llm_backed_ensemble_as_llm_judge():
+    pytest.importorskip("mlflow")
+    from conviction import Ensemble, GoalCompletion, LoopDetection, MockClient
+    from conviction.integrations.mlflow import as_scorer
+
+    client = MockClient(verdict={"score": 4, "reasoning": "ok", "evidence": ["turn 1"]})
+    row_inputs = {"messages": [{"role": "user", "content": "help"}]}
+
+    # An Ensemble wrapping an LLM judge must carry LLM_JUDGE provenance, not CODE.
+    ens_fb = as_scorer(Ensemble(GoalCompletion(client), samples=2))(
+        inputs=row_inputs, outputs="Sure.", expectations=None, trace=None)
+    assert ens_fb.source.source_type == "LLM_JUDGE"
+
+    # A deterministic judge stays CODE.
+    loop_fb = as_scorer(LoopDetection())(
+        inputs=row_inputs, outputs="Sure.", expectations=None, trace=None)
+    assert loop_fb.source.source_type == "CODE"
+
+
 def test_simulate_dataset_one_row_per_persona():
     sim = UserSimulator(MockClient(user_lines=["I need help. <DONE>", "Still here. <DONE>"]),
                         max_turns=2)
