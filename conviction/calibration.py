@@ -42,6 +42,31 @@ def _kappa(tp: int, fp: int, fn: int, tn: int) -> float:
     return (po - pe) / (1 - pe)
 
 
+def _sweep_threshold(scores: list[float], human_labels: list[bool], current: float) -> tuple[float, float]:
+    """Find the threshold (0..1 normalized score scale) that maximizes agreement.
+
+    Candidates are the midpoints between adjacent distinct sorted scores, plus the
+    0.0/1.0 boundaries. Ties broken by smallest distance to `current` (no churn),
+    then by the lower threshold.
+    """
+    uniq = sorted(set(scores))
+    candidates = [0.0, 1.0]
+    for a, b in zip(uniq, uniq[1:]):
+        candidates.append((a + b) / 2)
+
+    def agreement_at(t: float) -> float:
+        correct = sum((s >= t) == h for s, h in zip(scores, human_labels))
+        return correct / len(scores)
+
+    best_t, best_a = current, agreement_at(current)
+    for t in candidates:
+        a = agreement_at(t)
+        if a > best_a or (a == best_a and abs(t - current) < abs(best_t - current)) \
+           or (a == best_a and abs(t - current) == abs(best_t - current) and t < best_t):
+            best_t, best_a = t, a
+    return best_t, best_a
+
+
 @dataclass
 class JudgeCalibration:
     metric: str
@@ -74,6 +99,20 @@ class CalibrationReport:
     def to_dict(self) -> dict:
         return {"judges": [j.to_dict() for j in self.judges]}
 
+    def render(self) -> str:
+        out = ["═" * 60, "  conviction — judge calibration report", "═" * 60]
+        for j in self.judges:
+            out.append(f"  {j.metric:<20} n={j.n:<4} skipped={j.skipped:<4} "
+                       f"agreement={j.agreement:.2f}  kappa={j.kappa:.2f}")
+            out.append(f"    threshold {j.current_threshold:.2f} -> {j.best_threshold:.2f}  "
+                       f"(agreement at best: {j.best_agreement:.2f})")
+            for d in j.disagreements[:3]:
+                out.append(f"    ✗ {d['conversation_id']}: score={d['score']:.2f} "
+                           f"judge={d['judge_passed']} human={d['human_passed']}  {d['reasoning'][:70]}")
+            out.append("")
+        out.append("═" * 60)
+        return "\n".join(out)
+
 
 def calibrate(judges: list, conversations: list, labels: dict | None = None) -> CalibrationReport:
     results = []
@@ -83,6 +122,8 @@ def calibrate(judges: list, conversations: list, labels: dict | None = None) -> 
         skipped = 0
         tp = fp = fn = tn = 0
         disagreements = []
+        score_history: list[float] = []
+        label_history: list[bool] = []
         for convo in conversations:
             human = _resolve_label(convo, metric, labels)
             if human is None:
@@ -91,6 +132,8 @@ def calibrate(judges: list, conversations: list, labels: dict | None = None) -> 
             n += 1
             verdict = judge.judge(convo)
             judge_passed = verdict.passed
+            score_history.append(verdict.score)
+            label_history.append(human)
             if judge_passed and human:
                 tp += 1
             elif judge_passed and not human:
@@ -112,10 +155,11 @@ def calibrate(judges: list, conversations: list, labels: dict | None = None) -> 
         agreement = (tp + tn) / n
         confusion = {"tp": tp, "fp": fp, "fn": fn, "tn": tn}
         current_threshold = getattr(judge, "pass_threshold", 0.5)
+        best_threshold, best_agreement = _sweep_threshold(score_history, label_history, current_threshold)
         results.append(JudgeCalibration(
             metric=metric, n=n, skipped=skipped, agreement=agreement,
             kappa=_kappa(tp, fp, fn, tn), confusion=confusion,
             current_threshold=current_threshold, disagreements=disagreements,
-            best_threshold=current_threshold, best_agreement=agreement,
+            best_threshold=best_threshold, best_agreement=best_agreement,
         ))
     return CalibrationReport(results)

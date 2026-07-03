@@ -14,6 +14,7 @@ from .judges import (
     GoalCompletion, ContextRetention, RoleAdherence, LoopDetection, DEFAULT_JUDGES, VERDICT_SCHEMA, Ensemble,
     PairwiseJudge, PAIRWISE_SCHEMA,
 )
+from .calibration import calibrate, CalibrationReport, JudgeCalibration
 
 __version__ = "0.1.0"
 
@@ -24,4 +25,5 @@ __all__ = [
     "EvalRunner", "Report", "ConversationResult",
     "GoalCompletion", "ContextRetention", "RoleAdherence", "LoopDetection", "DEFAULT_JUDGES", "VERDICT_SCHEMA", "Ensemble",
     "PairwiseJudge", "PAIRWISE_SCHEMA",
+    "calibrate", "CalibrationReport", "JudgeCalibration",
 ]

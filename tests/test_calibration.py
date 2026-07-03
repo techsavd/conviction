@@ -126,3 +126,39 @@ def test_disagreements_carry_reasoning_and_only_disagreements():
     assert d["reasoning"] == "missed it"
     assert d["judge_passed"] is False
     assert d["human_passed"] is True
+
+
+def test_threshold_sweep_recovers_planted_optimum_and_does_not_mutate_judge():
+    # Scores 0.9, 0.7, 0.5, 0.3 (normalized). Human labels: T, T, F, F.
+    # Judge's current pass_threshold (0.6, the GoalCompletion default) misclassifies
+    # convo c2 (score 0.7 -> passes at 0.6, correct) actually let's plant a clearer gap:
+    # scores 5,4,3,1 / max_score 5 -> normalized 1.0, 0.8, 0.6, 0.2
+    # labels:                          T,   T,   F,   F
+    # At threshold 0.6 (current default): passed = True,True,True,False -> agreement 3/4=0.75
+    # A sweep candidate between 0.6 and 0.8 (e.g. 0.7) classifies all 4 correctly -> agreement 1.0
+    scores = iter([5, 4, 3, 1])
+    client = MockClient(router=lambda s, p: {"score": next(scores), "reasoning": "r", "evidence": ["turn 1"]})
+    judge = GoalCompletion(client)
+    original_threshold = judge.pass_threshold
+
+    convos = [
+        _convo("c1", label={"goal_completion": True}),
+        _convo("c2", label={"goal_completion": True}),
+        _convo("c3", label={"goal_completion": False}),
+        _convo("c4", label={"goal_completion": False}),
+    ]
+    report = calibrate([judge], convos)
+    jc = report.judges[0]
+    assert jc.best_agreement == 1.0
+    assert 0.6 < jc.best_threshold <= 0.8
+    assert judge.pass_threshold == original_threshold   # never mutated
+
+
+def test_render_produces_readable_report():
+    client = MockClient(verdict={"score": 5, "reasoning": "matched the goal", "evidence": []})
+    judge = GoalCompletion(client)
+    convos = [_convo("c1", label={"goal_completion": True})]
+    report = calibrate([judge], convos)
+    text = report.render()
+    assert "goal_completion" in text
+    assert "1.00" in text or "1.0" in text  # perfect agreement rendered somewhere
