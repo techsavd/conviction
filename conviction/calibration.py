@@ -9,6 +9,12 @@ threshold via the judge's existing `pass_threshold=` constructor argument.
 
 Cost note: calibrate() makes len(judges) * len(labeled conversations) judge calls.
 Free and deterministic against MockClient; real-model runs cost accordingly.
+
+Note: the threshold sweep operates on OBSERVED (post-downgrade) scores — a judge's
+own evidence-downgrade rule can clamp an ungrounded verdict's score toward its
+current pass_threshold before calibrate() ever sees it, so a recommended
+`best_threshold` lower than a downgraded conversation's true score may be
+optimistic for verdicts with no cited evidence.
 """
 
 from __future__ import annotations

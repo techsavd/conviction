@@ -62,7 +62,7 @@ def test_kappa_degenerate_marginals():
     # alongside the constant-human-marginal case, confirming the general formula
     # applies whenever pe != 1, and only the pe==1 case uses the degenerate rule.
     scores = iter([5, 5, 1])
-    client2 = MockClient(router=lambda s, p: {"score": next(scores), "reasoning": "r", "evidence": []})
+    client2 = MockClient(router=lambda s, p: {"score": next(scores), "reasoning": "r", "evidence": ["turn 1"]})
     judge2 = GoalCompletion(client2)
     report2 = calibrate([judge2], convos)
     jc2 = report2.judges[0]
@@ -162,3 +162,23 @@ def test_render_produces_readable_report():
     text = report.render()
     assert "goal_completion" in text
     assert "1.00" in text or "1.0" in text  # perfect agreement rendered somewhere
+
+
+def test_to_dict_serializes_expected_shape():
+    client = MockClient(verdict={"score": 5, "reasoning": "matched", "evidence": ["turn 1"]})
+    judge = GoalCompletion(client)
+    convo = _convo("c1", label={"goal_completion": True})
+    report = calibrate([judge], [convo])
+
+    report_dict = report.to_dict()
+    assert set(report_dict.keys()) == {"judges"}
+    assert len(report_dict["judges"]) == 1
+
+    jc_dict = report_dict["judges"][0]
+    expected_keys = {"metric", "n", "skipped", "agreement", "kappa", "confusion",
+                     "current_threshold", "best_threshold", "best_agreement", "disagreements"}
+    assert set(jc_dict.keys()) == expected_keys
+    assert jc_dict["metric"] == "goal_completion"
+    assert jc_dict["n"] == 1
+    assert jc_dict["confusion"] == {"tp": 1, "fp": 0, "fn": 0, "tn": 0}
+    assert jc_dict["disagreements"] == []
