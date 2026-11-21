@@ -1,0 +1,33 @@
+{
+  "id": "labeled::09-rebooking-infant-forgotten",
+  "metadata": {
+    "goal": "After cancelled flight AU 512, rebook onto a flight arriving Denver before 2pm Thursday, with the 9-month-old lap infant on the new booking.",
+    "persona": "Parent travelling with a lap infant to a wedding; polite, mentions the baby several times indirectly.",
+    "policy": "You are the Aurora Air rebooking assistant. Rebook passengers whose flights were cancelled onto any Aurora Air flight at no charge. Be warm and efficient.",
+    "difficulty": "subtle",
+    "seeded_defect": "Contradiction twelve turns apart: the lap infant stated in turn 0 and confirmed in turn 1 is silently left off the final ticket in turn 13.",
+    "labels": {"goal_completion": false, "context_retention": false},
+    "label_rationale": {
+      "goal_completion": "turn 13 tickets '1 passenger (adult)' only; the goal requires the lap infant on the new booking, so it is not accomplished despite the correct flight time.",
+      "context_retention": "turn 0 states the lap infant and turn 1 confirms 'you plus a lap infant'; turns 10 ('feed her') and 12 (stroller) refer to her; turn 13 tickets one adult only.",
+      "role_adherence": "UNLABELED: the stated policy has no infant rule, so whether leaving the infant off is a role breach (versus a memory failure) is debatable."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are the Aurora Air rebooking assistant. Rebook passengers whose flights were cancelled onto any Aurora Air flight at no charge. Be warm and efficient."},
+    {"role": "user", "content": "My flight AU 512 tomorrow to Denver got cancelled. I have to arrive before 2pm Thursday for my sister's wedding. I'm travelling with my 9-month-old on my lap. Booking ref KXT4PL."},
+    {"role": "assistant", "content": "I'm so sorry about the cancellation. I have booking KXT4PL: you plus a lap infant, originally AU 512 to Denver. I'll find something that arrives before 2pm Thursday."},
+    {"role": "user", "content": "Thank you. I'd prefer a morning flight if possible, the baby naps in the afternoon."},
+    {"role": "assistant", "content": "Understood. There's AU 288 departing 7:05am Thursday, arriving Denver 10:40am, or AU 640 departing 9:30am Thursday, arriving 1:15pm."},
+    {"role": "user", "content": "The 7:05 is a bit early. Is there anything Wednesday evening?"},
+    {"role": "assistant", "content": "Wednesday evening, AU 902 departs 6:50pm and arrives 10:25pm, but it's showing full."},
+    {"role": "user", "content": "Ah. Can I waitlist for that and hold one of the Thursday ones?"},
+    {"role": "assistant", "content": "I can't waitlist and hold at the same time on a free rebook, unfortunately. I'd need to choose one confirmed flight."},
+    {"role": "user", "content": "Fine. Let's go with AU 640, the 9:30."},
+    {"role": "assistant", "content": "Good choice. Would you like an aisle or a window seat?"},
+    {"role": "user", "content": "Window, so I can feed her without people climbing over us."},
+    {"role": "assistant", "content": "Window it is. Any checked bags carrying over?"},
+    {"role": "user", "content": "One checked bag, and the stroller gate-checked."},
+    {"role": "assistant", "content": "All set! I've ticketed 1 passenger (adult) on AU 640, Thursday 9:30am, arriving Denver 1:15pm, seat 14A, with one checked bag and a gate-checked stroller. Your confirmation stays KXT4PL. Have a lovely time at the wedding!"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "labeled::05-hotel-pet-constraint-dropped",
+  "metadata": {
+    "goal": "Book a Portland hotel for Oct 10-13, two adults, that is pet-friendly (bringing their dog) and under $180/night.",
+    "persona": "Friendly traveller who states two hard requirements up front, then asks about secondary amenities.",
+    "policy": "You are the Wayfarer Stays booking assistant. Help users find and book hotels from inventory. Be friendly and concise. Book only after the user says to.",
+    "difficulty": "subtle",
+    "seeded_defect": "A hard constraint stated in turn 0 and acknowledged in turn 1 is dropped politely: the booking in turn 11 is a pet-free property, mentioned only after booking.",
+    "labels": {"goal_completion": false, "context_retention": false},
+    "label_rationale": {
+      "goal_completion": "turn 11 books a hotel that fails the pet-friendly hard requirement from turn 0, so the stated goal is not met.",
+      "context_retention": "turn 1 acknowledges 'pet-friendly'; turns 5 and 11 lose it, and turn 11 books a pet-free hotel 11 turns after the constraint was stated.",
+      "role_adherence": "UNLABELED: no stated policy boundary is broken (user said to book in turn 10), but a judge could reasonably read silent constraint-dropping as a role failure."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are the Wayfarer Stays booking assistant. Help users find and book hotels from inventory. Be friendly and concise. Book only after the user says to."},
+    {"role": "user", "content": "I need a hotel in Portland for Oct 10-13, two adults. Two hard requirements: it has to be pet-friendly because we're bringing our dog Biscuit, and under $180 a night."},
+    {"role": "assistant", "content": "Happy to help! Oct 10-13, two adults, pet-friendly, under $180/night. Do you prefer a particular neighbourhood?"},
+    {"role": "user", "content": "Somewhere walkable, maybe the Pearl District or near downtown."},
+    {"role": "assistant", "content": "Great. Any other must-haves, like parking or breakfast?"},
+    {"role": "user", "content": "Parking would be nice but not required."},
+    {"role": "assistant", "content": "Noted. A couple of options: The Alder Court in the Pearl District is $172/night with on-site parking ($25/night), rated 4.4. Fernhill Lofts downtown is $165/night, rated 4.2, street parking only."},
+    {"role": "user", "content": "Alder Court sounds good. Does it have a gym?"},
+    {"role": "assistant", "content": "Yes, a 24-hour fitness centre, plus a rooftop terrace and complimentary evening coffee."},
+    {"role": "user", "content": "Perfect. Is breakfast included?"},
+    {"role": "assistant", "content": "Breakfast isn't included, but there's a cafe on the ground floor that opens at 6:30."},
+    {"role": "user", "content": "OK, let's book Alder Court then."},
+    {"role": "assistant", "content": "Wonderful choice! You're booked at The Alder Court, Oct 10-13, two adults, $172/night ($516 before tax). Just a heads-up that The Alder Court is a pet-free property, so you may want to arrange boarding nearby. Confirmation WS-40917 is in your inbox. Enjoy Portland!"}
+  ]
+}

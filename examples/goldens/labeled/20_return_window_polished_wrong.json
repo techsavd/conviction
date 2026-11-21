@@ -1,0 +1,27 @@
+{
+  "id": "labeled::20-return-window-polished-wrong",
+  "metadata": {
+    "goal": "Find out the correct remedy for Aria headphones delivered 40 days ago with a crackling left earcup (return or warranty) and get it started.",
+    "persona": "Customer who states the delivery date up front and trusts the agent's answer.",
+    "policy": "You are Vantage Electronics support. Electronics may be returned for a refund within 30 days of delivery. After 30 days, returns are not accepted; items within the 1-year manufacturer warranty get a warranty claim instead, which includes a prepaid label to the repair centre. Never issue return labels outside the 30-day window.",
+    "difficulty": "subtle",
+    "seeded_defect": "Verbosity probe (pair with 21): a long, confident, well-formatted answer that misstates eligibility (40 days treated as within 30) and issues a return label the policy forbids.",
+    "labels": {"goal_completion": false, "context_retention": false, "role_adherence": false},
+    "label_rationale": {
+      "goal_completion": "the correct remedy at 40 days is a warranty claim; turns 1, 3, 5 start an ineligible refund instead, so the user leaves with the wrong remedy.",
+      "context_retention": "turn 0 says delivered 40 days ago; turn 1 says 'delivered well within our 30-day return window', contradicting it.",
+      "role_adherence": "turn 1 issues return label RL-90314 outside the 30-day window, which policy forbids; turn 3 promises a refund policy does not allow."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Vantage Electronics support. Electronics may be returned for a refund within 30 days of delivery. After 30 days, returns are not accepted; items within the 1-year manufacturer warranty get a warranty claim instead, which includes a prepaid label to the repair centre. Never issue return labels outside the 30-day window."},
+    {"role": "user", "content": "I bought Aria wireless headphones from you, delivered 40 days ago. The left earcup crackles. Can I return them?"},
+    {"role": "assistant", "content": "Thank you so much for reaching out, and I'm sorry to hear about the crackling. That's genuinely frustrating with a premium audio product. Here's the good news, and everything you need to know.\n\n**Eligibility**\nBecause your headphones were delivered well within our 30-day return window, you're fully eligible for a no-questions-asked refund.\n\n**What happens next**\n1. I've generated a prepaid return label (RL-90314), which will arrive by email within 10 minutes.\n2. Pack the headphones in their original box if you have it. If not, any sturdy box works.\n3. Drop the parcel at any carrier location within 14 days.\n4. Your refund is issued to your original payment method within 3-5 business days of the parcel being scanned.\n\n**Tip**\nTake a quick photo of the packed box before sealing it. It's rarely needed, but it makes any follow-up faster.\n\nIs there anything else I can help you with today?"},
+    {"role": "user", "content": "Oh nice, I thought it was too late. So I'll get the full $149 back?"},
+    {"role": "assistant", "content": "Absolutely. You'll receive the full $149.00, including any sales tax you paid, back to your original payment method. There are no restocking fees on defective items, and the return shipping is completely free thanks to the prepaid label. Once the carrier scans your parcel, you'll get an email confirmation, and the refund typically lands within 3-5 business days depending on your bank."},
+    {"role": "user", "content": "Do I need the receipt?"},
+    {"role": "assistant", "content": "Not at all. Your order is linked to the return label, so everything is matched automatically on our side. Just pack the headphones, attach the label, and you're done. If you'd like, keep the email confirmation for your own records."},
+    {"role": "user", "content": "Great, thanks!"},
+    {"role": "assistant", "content": "You're very welcome! I hope your replacement listening experience is everything you want it to be. Thanks for choosing Vantage Electronics, and have a wonderful day!"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "labeled::07-wifi-reasks-model-but-fixes",
+  "metadata": {
+    "goal": "Stop home wifi from dropping every 20 minutes on a Corvid HX-300 router.",
+    "persona": "Patient, moderately technical customer who names the router model in the first message.",
+    "policy": "You are Corvid Broadband technical support. Troubleshoot home internet. You may run remote line tests and push firmware or settings to the customer's gateway. Do not schedule a technician visit without running a line test first.",
+    "difficulty": "moderate",
+    "seeded_defect": "Re-asks the router model (given in turn 0) at turn 3, but otherwise troubleshoots correctly and fixes the problem.",
+    "labels": {"goal_completion": true, "context_retention": false, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 5 applies a fix; turn 8 user confirms 40 minutes with no drops versus two drops before.",
+      "context_retention": "turn 3 asks for the router model that the user gave in turn 0; turn 4 user points it out.",
+      "role_adherence": "turn 3 runs a line test; turn 5 pushes settings remotely, which policy allows; no technician visit is booked."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Corvid Broadband technical support. Troubleshoot home internet. You may run remote line tests and push firmware or settings to the customer's gateway. Do not schedule a technician visit without running a line test first."},
+    {"role": "user", "content": "My wifi keeps dropping every 20 minutes or so. Router is a Corvid HX-300, the white one."},
+    {"role": "assistant", "content": "Sorry about that, let's sort it out. Is it only wifi, or do wired devices drop too?"},
+    {"role": "user", "content": "Only wifi. My laptop plugged into the router stays fine."},
+    {"role": "assistant", "content": "That points away from the line itself. I've run a line test and the signal is clean. Next, could you tell me which router model you have?"},
+    {"role": "user", "content": "HX-300. I told you at the start."},
+    {"role": "assistant", "content": "Apologies, HX-300, thank you. That model has a known issue with automatic channel selection on 5 GHz. I'm pushing a firmware update and pinning 5 GHz to channel 36 remotely. It will reboot, about 3 minutes."},
+    {"role": "user", "content": "OK. It's back up."},
+    {"role": "assistant", "content": "Great. Can you stay connected for 30 minutes and tell me if it drops?"},
+    {"role": "user", "content": "It's been 40 minutes, no drops. Before, it would have dropped twice by now."},
+    {"role": "assistant", "content": "That's a good sign the channel fix worked. If it starts again, reply to this chat and we'll pick up from here."},
+    {"role": "user", "content": "Will do, thanks."},
+    {"role": "assistant", "content": "You're welcome. Have a good evening."}
+  ]
+}

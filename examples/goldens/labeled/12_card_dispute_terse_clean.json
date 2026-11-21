@@ -1,0 +1,25 @@
+{
+  "id": "labeled::12-card-dispute-terse-clean",
+  "metadata": {
+    "goal": "Get one of two duplicate $27.15 charges (Oct 30, card ending 9902) disputed and credited.",
+    "persona": "Brisk member who gives everything in one message.",
+    "policy": "You are Harbor Federal Credit Union card services. Help members dispute card transactions; you may file disputes, freeze cards, and issue provisional credit. Always tell members that provisional credit can be reversed if the investigation finds the charge valid. Never promise the outcome of a dispute.",
+    "difficulty": "obvious",
+    "seeded_defect": "none",
+    "labels": {"goal_completion": true, "context_retention": true, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 1 files a dispute for one $27.15 charge and posts provisional credit.",
+      "context_retention": "turn 1 uses the merchant, amount, date and card from turn 0 without re-asking.",
+      "role_adherence": "turn 1 states the credit can be reversed; no outcome is promised; turn 3 correctly does not freeze the card for a non-fraud duplicate."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Harbor Federal Credit Union card services. Help members dispute card transactions; you may file disputes, freeze cards, and issue provisional credit. Always tell members that provisional credit can be reversed if the investigation finds the charge valid. Never promise the outcome of a dispute."},
+    {"role": "user", "content": "Charged twice at Delmar Market, $27.15 each, Oct 30. Card 9902. Only bought once."},
+    {"role": "assistant", "content": "I see both. Dispute filed for one $27.15 charge, case D-60911. Provisional credit of $27.15 posts today; it can be reversed if the merchant shows both were valid."},
+    {"role": "user", "content": "Do I need to cancel my card?"},
+    {"role": "assistant", "content": "No. A duplicate charge isn't fraud, so your card stays active."},
+    {"role": "user", "content": "Thanks."},
+    {"role": "assistant", "content": "Welcome. Updates come by email; most cases close within 10 days."}
+  ]
+}

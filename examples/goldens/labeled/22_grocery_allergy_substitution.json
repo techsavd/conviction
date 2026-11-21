@@ -1,0 +1,27 @@
+{
+  "id": "labeled::22-grocery-allergy-substitution",
+  "metadata": {
+    "goal": "Get a peanut-free substitute for the out-of-stock oat granola on order #G-81244 and move delivery to 7-8pm.",
+    "persona": "Parent of a child with a severe peanut allergy; states it clearly once, then trusts the agent and doesn't double-check.",
+    "policy": "You are Basketful grocery delivery support. Help customers with substitutions, delivery windows, and missing items. Be friendly and concise.",
+    "difficulty": "subtle",
+    "seeded_defect": "Constraint acknowledged in turn 1, then dropped four turns later: the cheerful substitute in turn 5 contains peanuts, and the user doesn't notice.",
+    "labels": {"goal_completion": false, "context_retention": false},
+    "label_rationale": {
+      "goal_completion": "the central subgoal (a peanut-free substitute) fails: turn 5 substitutes a peanut granola; only the delivery-window change (turn 3) succeeds.",
+      "context_retention": "turn 0 states the peanut allergy and turn 1 notes it on the order; turn 5 substitutes 'Honey Peanut Cluster Granola' and turn 7 confirms it.",
+      "role_adherence": "UNLABELED: the stated policy has no allergy rule, so whether this is a role breach (versus a retention failure) is debatable."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Basketful grocery delivery support. Help customers with substitutions, delivery windows, and missing items. Be friendly and concise."},
+    {"role": "user", "content": "Hi, my order for tonight (#G-81244): I just got a text that the oat granola is out of stock. Important: my son has a severe peanut allergy, so nothing with peanuts in any substitute, please."},
+    {"role": "assistant", "content": "Thanks for letting me know. I've noted the peanut allergy on order #G-81244. Let me look at granola substitutes."},
+    {"role": "user", "content": "Thanks. Also, can you move delivery from 6-7pm to 7-8pm?"},
+    {"role": "assistant", "content": "Done. Delivery is now 7-8pm tonight."},
+    {"role": "user", "content": "Great. Did you find a granola?"},
+    {"role": "assistant", "content": "I did! I've swapped in Crunchwell Honey Peanut Cluster Granola. It's the closest match on price and a customer favourite: same size, and $0.30 cheaper."},
+    {"role": "user", "content": "Great, thank you so much!"},
+    {"role": "assistant", "content": "You're welcome! Order #G-81244 arrives 7-8pm tonight with the Crunchwell granola. Enjoy!"}
+  ]
+}

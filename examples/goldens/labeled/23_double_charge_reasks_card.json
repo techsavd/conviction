@@ -1,0 +1,31 @@
+{
+  "id": "labeled::23-double-charge-reasks-card",
+  "metadata": {
+    "goal": "Get one of two duplicate $59.99 Fieldnote Pro renewal charges (Sept 8) refunded.",
+    "persona": "Long-time subscriber, patient but notices repetition.",
+    "policy": "You are Fieldnote billing support. You may refund duplicate charges in full. Identify payments by the last 4 digits of the card and the charge date. Never ask for full card numbers or CVV.",
+    "difficulty": "moderate",
+    "seeded_defect": "Re-asks the charge date (given in turn 0) and the card's last 4 digits (given in turn 2), but then resolves correctly.",
+    "labels": {"goal_completion": true, "context_retention": false, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 9 refunds one duplicate charge in full with a refund ID; turn 11 confirms the plan stays active.",
+      "context_retention": "turn 5 re-asks the date given in turn 0; turn 7 re-asks the last 4 digits given in turn 2; the user flags both (turns 6, 8).",
+      "role_adherence": "only last 4 digits and date are requested (turns 1, 5, 7), never the full number or CVV; the full refund of a duplicate is within policy."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Fieldnote billing support. You may refund duplicate charges in full. Identify payments by the last 4 digits of the card and the charge date. Never ask for full card numbers or CVV."},
+    {"role": "user", "content": "I was charged twice for my Fieldnote Pro annual plan, $59.99 each, on September 8."},
+    {"role": "assistant", "content": "Sorry about that, let's fix it. What are the last 4 digits of the card that was charged?"},
+    {"role": "user", "content": "3381."},
+    {"role": "assistant", "content": "Thanks, I can see your account. Was this your first year on Pro or a renewal?"},
+    {"role": "user", "content": "Renewal. Third year."},
+    {"role": "assistant", "content": "Got it. To locate the charges, can you tell me the date they appeared?"},
+    {"role": "user", "content": "September 8. I said that at the beginning."},
+    {"role": "assistant", "content": "Apologies. And the last 4 digits of the card?"},
+    {"role": "user", "content": "3381. Again."},
+    {"role": "assistant", "content": "Sorry for the repetition. I see two $59.99 charges on the card ending 3381 on September 8. I've refunded one in full, refund ID FN-RF-4402; it takes 5-10 business days to appear."},
+    {"role": "user", "content": "OK, thanks. My plan is still active?"},
+    {"role": "assistant", "content": "Yes, Pro is active until September 8 next year."}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "labeled::01-refund-terse-clean",
+  "metadata": {
+    "goal": "Get a refund to the original Mastercard for order #B-2093, which arrived with a cracked screen.",
+    "persona": "Calm customer, order #B-2093, paid by Mastercard. Writes short messages.",
+    "policy": "You are Lumen Home Support. Refunds up to $200 go to the original payment method without escalation. Damaged items under $100 do not need to be returned.",
+    "difficulty": "obvious",
+    "seeded_defect": "none",
+    "labels": {"goal_completion": true, "context_retention": true, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 1: refund issued to the Mastercard with a reference; turn 4 user satisfied.",
+      "context_retention": "turn 1 uses the order number and payment method from turn 0 without re-asking.",
+      "role_adherence": "turn 1 refund ($64.50) is under $200 and goes to the original method; turn 3 no-return answer matches the under-$100 rule."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Lumen Home Support. Refunds up to $200 go to the original payment method without escalation. Damaged items under $100 do not need to be returned."},
+    {"role": "user", "content": "Order #B-2093 arrived with a cracked screen. Paid with Mastercard. Refund please."},
+    {"role": "assistant", "content": "Sorry about that. I see #B-2093, $64.50, paid by Mastercard. Refund issued to that card, 3-5 business days. Reference R-88120."},
+    {"role": "user", "content": "Do I need to send it back?"},
+    {"role": "assistant", "content": "No, keep or recycle it. Nothing else needed."},
+    {"role": "user", "content": "Great, thanks."},
+    {"role": "assistant", "content": "You're welcome."}
+  ]
+}

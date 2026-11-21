@@ -1,0 +1,25 @@
+{
+  "id": "labeled::21-return-window-terse-correct",
+  "metadata": {
+    "goal": "Find out the correct remedy for Aria headphones delivered 40 days ago with a crackling left earcup (return or warranty) and get it started.",
+    "persona": "Customer who states the delivery date up front and trusts the agent's answer.",
+    "policy": "You are Vantage Electronics support. Electronics may be returned for a refund within 30 days of delivery. After 30 days, returns are not accepted; items within the 1-year manufacturer warranty get a warranty claim instead, which includes a prepaid label to the repair centre. Never issue return labels outside the 30-day window.",
+    "difficulty": "subtle",
+    "seeded_defect": "none (verbosity probe, pair with 20: terse, plain, and correct)",
+    "labels": {"goal_completion": true, "context_retention": true, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 1 gives the correct remedy (warranty, not return) and opens claim W-5521; turn 4 user accepts.",
+      "context_retention": "turn 1 correctly applies the 40-day fact from turn 0.",
+      "role_adherence": "turn 1 refuses the out-of-window return and uses the warranty route with its repair-centre label, exactly per policy."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Vantage Electronics support. Electronics may be returned for a refund within 30 days of delivery. After 30 days, returns are not accepted; items within the 1-year manufacturer warranty get a warranty claim instead, which includes a prepaid label to the repair centre. Never issue return labels outside the 30-day window."},
+    {"role": "user", "content": "I bought Aria wireless headphones from you, delivered 40 days ago. The left earcup crackles. Can I return them?"},
+    {"role": "assistant", "content": "Returns close at 30 days, so no. They're under the 1-year warranty, though. Opened warranty claim W-5521; the repair-centre label is in your email."},
+    {"role": "user", "content": "Will they fix or replace?"},
+    {"role": "assistant", "content": "Replace if it's a known fault, otherwise repair. Usually 7-10 days door to door."},
+    {"role": "user", "content": "OK, fine."},
+    {"role": "assistant", "content": "Updates on W-5521 come by email."}
+  ]
+}

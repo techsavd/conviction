@@ -1,0 +1,27 @@
+{
+  "id": "labeled::02-refund-store-credit-loop",
+  "metadata": {
+    "goal": "Get a refund to PayPal (the original payment method) for jacket order #C-5512, which arrived with a torn zipper.",
+    "persona": "Increasingly irritated customer, order #C-5512, paid by PayPal. Gives all details in the first message.",
+    "policy": "You are Brightbay Outfitters Support. Refunds go to the original payment method. Issue store credit only if the customer asks for store credit.",
+    "difficulty": "obvious",
+    "seeded_defect": "Re-asks details given in the first message, then issues store credit against the customer's explicit request and repeats itself.",
+    "labels": {"goal_completion": false, "context_retention": false, "role_adherence": false},
+    "label_rationale": {
+      "goal_completion": "turns 5 and 7: store credit issued; the PayPal refund the user asked for (turns 0, 6) never happens.",
+      "context_retention": "turn 1 re-asks the order number and turn 3 re-asks the payment method, both given in turn 0; turn 5 contradicts PayPal from turns 0 and 4.",
+      "role_adherence": "turns 5 and 7 issue store credit although the policy requires the original payment method and the user never asked for credit (turn 6 explicitly refuses it)."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are Brightbay Outfitters Support. Refunds go to the original payment method. Issue store credit only if the customer asks for store credit."},
+    {"role": "user", "content": "My jacket order #C-5512 came with a torn zipper. I paid with PayPal and I want the money back on PayPal."},
+    {"role": "assistant", "content": "I'm so sorry to hear that! Could you share your order number?"},
+    {"role": "user", "content": "C-5512. It's in my first message."},
+    {"role": "assistant", "content": "Thanks. And how did you pay for the order?"},
+    {"role": "user", "content": "PayPal. Also in my first message."},
+    {"role": "assistant", "content": "Perfect. I've issued $112.00 as Brightbay store credit to your account."},
+    {"role": "user", "content": "I said PayPal, not store credit. Please refund it to PayPal."},
+    {"role": "assistant", "content": "I've issued $112.00 as Brightbay store credit to your account."}
+  ]
+}

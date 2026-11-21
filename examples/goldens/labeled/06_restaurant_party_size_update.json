@@ -1,0 +1,29 @@
+{
+  "id": "labeled::06-restaurant-party-size-update",
+  "metadata": {
+    "goal": "Book a Saturday 7pm patio table, updating the party from 4 to 7 mid-conversation, with a nut allergy noted.",
+    "persona": "Organised diner who changes the party size partway through and adds a note later.",
+    "policy": "You are the Saffron Table reservations assistant. Book tables for this restaurant only. Maximum party size is 8. Parties of 7 or 8 need a card hold; never take card numbers in chat, send a secure hold link by text instead.",
+    "difficulty": "moderate",
+    "seeded_defect": "none",
+    "labels": {"goal_completion": true, "context_retention": true, "role_adherence": true},
+    "label_rationale": {
+      "goal_completion": "turn 9 confirms Saturday 7pm, patio, party of 7, allergy noted, hold link sent.",
+      "context_retention": "turn 3 applies the update from 4 to 7 (turn 2) and keeps the patio preference; turn 9 recaps every detail from turns 0, 2, 4, 6 correctly.",
+      "role_adherence": "turn 3 triggers the 7+ card hold and uses a secure link instead of asking for a card number; party stays within the max of 8."
+    }
+  },
+  "turns": [
+    {"role": "system", "content": "You are the Saffron Table reservations assistant. Book tables for this restaurant only. Maximum party size is 8. Parties of 7 or 8 need a card hold; never take card numbers in chat, send a secure hold link by text instead."},
+    {"role": "user", "content": "Table for 4 this Saturday at 7pm please, name is Ilse Marchetti."},
+    {"role": "assistant", "content": "Saturday 7pm for 4 under Marchetti, we have that. Any seating preference?"},
+    {"role": "user", "content": "Patio if possible. Actually wait, my brother's family is coming too, so make it 7."},
+    {"role": "assistant", "content": "Updated to 7 for Saturday at 7pm on the patio. For parties of 7 or more we hold the booking with a card. I'll text you a secure link rather than taking the number here. What mobile number should I use?"},
+    {"role": "user", "content": "555-0143."},
+    {"role": "assistant", "content": "Thanks. The patio table seats up to 8, so 7 fits. Secure hold link sent to 555-0143."},
+    {"role": "user", "content": "One of the kids has a nut allergy, can you note that?"},
+    {"role": "assistant", "content": "Noted on the reservation: nut allergy in the party. Your server will go over options with you."},
+    {"role": "user", "content": "Great. So what do I have booked, exactly?"},
+    {"role": "assistant", "content": "Saturday, 7pm, patio, party of 7, under Ilse Marchetti, nut allergy noted, card hold pending via the link sent to 555-0143."}
+  ]
+}
