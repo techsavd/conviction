@@ -13,8 +13,13 @@ from ..models import Conversation, JudgeVerdict
 
 
 class Ensemble:
-    def __init__(self, judge, samples: int = 3):
+    def __init__(self, judge, samples: int = 3, pass_threshold: float | None = None):
         self.judge_impl = judge
+        # Default to the wrapped judge's threshold so calibrate() sees the real
+        # value; None (e.g. a judge with no threshold) means majority vote.
+        if pass_threshold is None:
+            pass_threshold = getattr(judge, "pass_threshold", None)
+        self.pass_threshold = pass_threshold
         self.samples = max(1, samples)
         self.metric = getattr(judge, "metric", "ensemble")
 
@@ -22,8 +27,14 @@ class Ensemble:
         verdicts = [self.judge_impl.judge(convo) for _ in range(self.samples)]
         scores = [v.score for v in verdicts]
         score = statistics.median(scores)
-        # strict majority; an even split (tie) resolves to False
-        passed = sum(v.passed for v in verdicts) * 2 > len(verdicts)
+        if self.pass_threshold is not None:
+            # median score >= threshold. For an even sample count the median is the
+            # mean of the two middle scores, so e.g. 0.5/0.7 at 0.6 passes.
+            passed = score >= self.pass_threshold
+        else:
+            # no threshold: strict majority of per-sample verdicts; an even split
+            # (tie) resolves to False
+            passed = sum(v.passed for v in verdicts) * 2 > len(verdicts)
         # Spread → confidence. pstdev of values in [0,1] is at most 0.5, so this
         # lands in [0.5, 1.0]; 1.0 means every sample agreed.
         confidence = 1.0 if len(scores) < 2 else max(0.0, min(1.0, 1.0 - statistics.pstdev(scores)))

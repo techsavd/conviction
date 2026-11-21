@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from ..models import Conversation, PairwiseVerdict
 from ..client import LLMClient
-from .base import _safe_json
+from .base import _safe_json, policy_text
 
 
 _PAIRWISE_SYSTEM = (
@@ -39,8 +39,12 @@ class PairwiseJudge:
         self.criteria = criteria
 
     def _prompt(self, a: Conversation, b: Conversation) -> str:
+        pol_a = policy_text(a) or "(none provided)"
+        pol_b = policy_text(b) or "(none provided)"
         return (
             f"## Dimension to compare: {self.metric}\n{self.criteria}\n\n"
+            f"## Policy for A\n{pol_a}\n\n"
+            f"## Policy for B\n{pol_b}\n\n"
             f"## Conversation A (turns are indexed)\n{a.transcript()}\n\n"
             f"## Conversation B (turns are indexed)\n{b.transcript()}\n\n"
             f"## Instructions\n"

@@ -182,3 +182,24 @@ def test_to_dict_serializes_expected_shape():
     assert jc_dict["n"] == 1
     assert jc_dict["confusion"] == {"tp": 1, "fp": 0, "fn": 0, "tn": 0}
     assert jc_dict["disagreements"] == []
+
+
+def test_sweep_can_recommend_failing_everything():
+    from conviction.calibration import _sweep_threshold
+    # all scores high but humans say all fail: only a threshold above max gets 100%
+    t, a = _sweep_threshold([0.8, 0.9, 1.0], [False, False, False], 0.6)
+    assert a == 1.0 and t > 1.0
+
+
+def test_threshold_none_reported_not_silently_half():
+    from conviction import LoopDetection
+    class NoThr:
+        metric = "nothr"
+        def judge(self, convo):
+            from conviction import JudgeVerdict
+            return JudgeVerdict(metric="nothr", score=1.0, passed=True, reasoning="", evidence=[], raw={})
+    convos = [_convo("c1", label={"nothr": True}), _convo("c2", label={"nothr": False})]
+    jc = calibrate([NoThr()], convos).judges[0]
+    assert jc.current_threshold is None
+    assert jc.to_dict()["current_threshold"] is None
+    assert "no pass_threshold" in calibrate([NoThr()], convos).render()

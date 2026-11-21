@@ -21,7 +21,7 @@ detection, live alongside these and need no model — see repetition.py.)
 from __future__ import annotations
 
 import json
-from ..models import Conversation, JudgeVerdict
+from ..models import Conversation, JudgeVerdict, Role
 from ..client import LLMClient
 
 
@@ -46,6 +46,18 @@ VERDICT_SCHEMA = {
 }
 
 
+def policy_text(convo: Conversation) -> str:
+    """The policy a judge should hold the assistant to.
+
+    ``metadata["policy"]`` wins; otherwise fall back to the conversation's SYSTEM
+    turn(s), which ``transcript()`` hides by default. Returns "" if neither exists.
+    """
+    policy = convo.metadata.get("policy")
+    if policy:
+        return str(policy)
+    return "\n".join(t.content for t in convo.turns if t.role == Role.SYSTEM and t.content)
+
+
 class ConversationJudge:
     metric: str = "base"
     criteria: str = ""
@@ -60,10 +72,12 @@ class ConversationJudge:
     def _prompt(self, convo: Conversation) -> str:
         goal = convo.metadata.get("goal", "(no explicit goal provided)")
         persona = convo.metadata.get("persona", "(none)")
+        policy = policy_text(convo) or "(none provided)"
         return (
             f"## Conversation metadata\n"
             f"User goal: {goal}\n"
-            f"User persona: {persona}\n\n"
+            f"User persona: {persona}\n"
+            f"Policy: {policy}\n\n"
             f"## Transcript (turns are indexed)\n{convo.transcript()}\n\n"
             f"## Dimension to score: {self.metric}\n{self.criteria}\n\n"
             f"## Instructions\n"

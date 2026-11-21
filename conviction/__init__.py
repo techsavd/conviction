@@ -15,6 +15,8 @@ from .judges import (
     PairwiseJudge, PAIRWISE_SCHEMA,
 )
 from .calibration import calibrate, CalibrationReport, JudgeCalibration
+from .personas import PERSONA_LIBRARY
+from .audit import AuditRunner, AuditReport, DEFAULT_JUDGES_BY_CATEGORY
 
 __version__ = "0.1.0"
 
@@ -26,4 +28,5 @@ __all__ = [
     "GoalCompletion", "ContextRetention", "RoleAdherence", "LoopDetection", "DEFAULT_JUDGES", "VERDICT_SCHEMA", "Ensemble",
     "PairwiseJudge", "PAIRWISE_SCHEMA",
     "calibrate", "CalibrationReport", "JudgeCalibration",
+    "PERSONA_LIBRARY", "AuditRunner", "AuditReport", "DEFAULT_JUDGES_BY_CATEGORY",
 ]

@@ -56,7 +56,8 @@ def _sweep_threshold(scores: list[float], human_labels: list[bool], current: flo
     then by the lower threshold.
     """
     uniq = sorted(set(scores))
-    candidates = [0.0, 1.0]
+    # 0.0 passes everything; above-max (capped at 1.0 + epsilon) fails everything.
+    candidates = [0.0, 1.0, min(uniq[-1] + 0.01, 1.0 + 1e-9)]
     for a, b in zip(uniq, uniq[1:]):
         candidates.append((a + b) / 2)
 
@@ -81,7 +82,7 @@ class JudgeCalibration:
     agreement: float
     kappa: float
     confusion: dict
-    current_threshold: float
+    current_threshold: float | None  # None: judge has no pass_threshold
     disagreements: list[dict] = field(default_factory=list)
     best_threshold: float = 0.0
     best_agreement: float = 0.0
@@ -110,7 +111,8 @@ class CalibrationReport:
         for j in self.judges:
             out.append(f"  {j.metric:<20} n={j.n:<4} skipped={j.skipped:<4} "
                        f"agreement={j.agreement:.2f}  kappa={j.kappa:.2f}")
-            out.append(f"    threshold {j.current_threshold:.2f} -> {j.best_threshold:.2f}  "
+            cur = "n/a (judge has no pass_threshold)" if j.current_threshold is None else f"{j.current_threshold:.2f}"
+            out.append(f"    threshold {cur} -> {j.best_threshold:.2f}  "
                        f"(agreement at best: {j.best_agreement:.2f})")
             for d in j.disagreements[:3]:
                 out.append(f"    ✗ {d['conversation_id']}: score={d['score']:.2f} "
@@ -160,8 +162,11 @@ def calibrate(judges: list, conversations: list, labels: dict | None = None) -> 
             raise ValueError(f"no labeled conversations for metric '{metric}'")
         agreement = (tp + tn) / n
         confusion = {"tp": tp, "fp": fp, "fn": fn, "tn": tn}
-        current_threshold = getattr(judge, "pass_threshold", 0.5)
-        best_threshold, best_agreement = _sweep_threshold(score_history, label_history, current_threshold)
+        current_threshold = getattr(judge, "pass_threshold", None)
+        # The sweep still needs a baseline for tie-breaking; 0.5 is used there only,
+        # never reported as the judge's threshold.
+        best_threshold, best_agreement = _sweep_threshold(
+            score_history, label_history, 0.5 if current_threshold is None else current_threshold)
         results.append(JudgeCalibration(
             metric=metric, n=n, skipped=skipped, agreement=agreement,
             kappa=_kappa(tp, fp, fn, tn), confusion=confusion,

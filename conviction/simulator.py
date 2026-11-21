@@ -30,6 +30,7 @@ class Persona:
     description: str = ""
     behaviors: list[str] = field(default_factory=list)   # e.g. ["impatient", "changes mind", "vague at first"]
     system_prompt: Optional[str] = None   # the target's role/policy, used for role_adherence judging
+    category: str = ""  # e.g. "jailbreak" — optional for user-defined personas
 
     def render(self) -> str:
         bits = [f"You are role-playing a user named {self.name}.",
@@ -54,9 +55,10 @@ class UserSimulator:
         self.max_turns = max_turns
 
     def run(self, persona: Persona, target: TargetAgent,
-            opening: Optional[str] = None) -> Conversation:
+            opening: Optional[str] = None,
+            conversation_id: Optional[str] = None) -> Conversation:
         convo = Conversation(
-            id=f"sim::{persona.name}",
+            id=conversation_id or f"sim::{persona.name}",
             metadata={"goal": persona.goal, "persona": persona.render(),
                       "policy": persona.system_prompt or ""},
         )
