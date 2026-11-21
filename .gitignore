@@ -12,3 +12,9 @@ venv/
 *.log
 mlflow.db
 mlruns/
+.superpowers/
+.claude/settings.local.json
+
+# Internal business/pitch documents: never published
+docs/business/
+docs/pitch/
