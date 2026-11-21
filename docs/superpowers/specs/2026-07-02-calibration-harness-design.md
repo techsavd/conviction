@@ -8,8 +8,7 @@
 
 conviction's judges carry a `pass_threshold` documented as "tune against human
 labels" — but nothing in the codebase can do that tuning, and nothing measures
-whether the judges agree with humans at all. The honest assessment
-(an internal assessment) names this the single biggest
+whether the judges agree with humans at all. This is the single biggest
 credibility gap: Patronus publishes judge benchmarks, MLflow ships an `align()`
 optimizer, and we have an aspirational comment. Every path (bootstrap audits, VC,
 acquisition) needs a publishable judge↔human agreement number.

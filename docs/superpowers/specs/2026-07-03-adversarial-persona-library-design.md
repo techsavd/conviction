@@ -7,7 +7,7 @@ credibility item #2)
 
 ## Problem
 
-The honest assessment (an internal assessment) names the
+Internal planning names the
 adversarial persona library as both the demo asset and the literal toolkit behind
 the bootstrap-path business model: **"agent red-team audits ($5–25K per
 engagement): run adversarial persona suites against a customer's agent, deliver a
